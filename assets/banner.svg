@@ -1,51 +1,99 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="SheetPulse Analytics">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="SheetPulse Analytics">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1e1b4b"/>
-      <stop offset="55%" stop-color="#4338ca"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="52%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
     </linearGradient>
-    <radialGradient id="glowA" cx="85%" cy="22%" r="45%">
-      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.30"/>
+    <radialGradient id="glowA" cx="84%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
     </radialGradient>
-    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.4" fill="rgba(255,255,255,0.14)"/>
+    <radialGradient id="glowB" cx="14%" cy="88%" r="42%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
+      <circle cx="0" cy="0" r="1.2" fill="rgba(255,255,255,0.12)"/>
     </pattern>
   </defs>
-  <rect width="1200" height="320" rx="22" fill="url(#bgGrad)"/>
-  <rect width="1200" height="320" rx="22" fill="url(#dotGrid)"/>
-  <rect width="1200" height="320" rx="22" fill="url(#glowA)"/>
+  <style>
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.18); }
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes dashMove {
+      to { stroke-dashoffset: -36; }
+    }
+    .pulseDot { transform-box: fill-box; transform-origin: center; animation: pulseGlow 2.4s ease-in-out infinite; }
+    .floatPanel { animation: floatCard 5.2s ease-in-out infinite; }
+    .dashFlow { animation: dashMove 2.2s linear infinite; }
+  </style>
 
-  <!-- Top highlight bar -->
-  <rect x="48" y="34" width="68" height="5" rx="2.5" fill="#22d3ee"/>
+  <!-- Layered atmospheric backdrop -->
+  <rect width="1280" height="360" rx="24" fill="url(#bgGrad)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#gridPat)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#glowA)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#glowB)"/>
+  <path d="M0 24 C0 10.7 10.7 0 24 0 L760 0 L520 360 L24 360 C10.7 360 0 349.3 0 336 Z" fill="url(#sheenGrad)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="358.5" rx="23.25" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
 
-  <!-- Geometric ornaments right -->
-  <g opacity="0.22" stroke="#ffffff" fill="none">
-    <circle cx="1015" cy="160" r="118" stroke-width="1.5" stroke-dasharray="6 8"/>
-    <circle cx="1015" cy="160" r="82" stroke-width="1.5"/>
-  </g>
-  <g transform="translate(945, 90)">
-    <rect width="140" height="140" rx="30" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
-    <g transform="translate(26, 26)" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <rect x="14" y="14" width="60" height="60" rx="10"/><path d="M28 56V42M44 56V28M60 56V36"/>
-    </g>
-  </g>
+  <!-- Left brand accent rail -->
+  <rect x="44" y="48" width="4" height="264" rx="2" fill="#22d3ee" opacity="0.85"/>
 
   <!-- Category pill -->
-  <g transform="translate(96, 56)">
-    <rect width="274" height="28" rx="14" fill="rgba(15,23,42,0.42)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-    <circle cx="16" cy="14" r="4" fill="#22d3ee"/>
-    <text x="29" y="18.5" fill="#e2e8f0" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0.06em">ZERO-BACKEND BROWSER ANALYTICS</text>
+  <g transform="translate(72, 48)">
+    <rect width="207" height="30" rx="15" fill="rgba(15,23,42,0.55)" stroke="rgba(255,255,255,0.20)" stroke-width="1"/>
+    <circle cx="17" cy="15" r="4.5" fill="#22d3ee" class="pulseDot"/>
+    <text x="31" y="19.5" fill="#e2e8f0" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.08em">ZERO-UPLOAD ANALYTICS</text>
   </g>
 
   <!-- Main Heading & Subtitle -->
-  <text x="96" y="142" fill="#ffffff" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="-0.02em">SheetPulse Analytics</text>
-  <text x="96" y="186" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="500">100% Client-Side Excel &amp; CSV Classification, Kit BOM Recap &amp; Chart Engine</text>
+  <text x="72" y="146" fill="#ffffff" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="52" font-weight="800" letter-spacing="-0.025em">SheetPulse Analytics</text>
+  <text x="72" y="194" fill="#cbd5e1" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="19" font-weight="500">Privacy-First Browser Excel/CSV Classification &amp; BOM Recap Engine</text>
 
-  <!-- Feature/Tech Pills -->
-  <g transform="translate(96, 236)"><rect width="140" height="32" rx="16" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.24)" stroke-width="1"/><text x="70.0" y="20.5" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">SheetJS Parser</text></g><g transform="translate(248, 236)"><rect width="156" height="32" rx="16" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.24)" stroke-width="1"/><text x="78.0" y="20.5" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Chart.js Visuals</text></g><g transform="translate(416, 236)"><rect width="180" height="32" rx="16" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.24)" stroke-width="1"/><text x="90.0" y="20.5" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Auto Report Builder</text></g><g transform="translate(608, 236)"><rect width="180" height="32" rx="16" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.24)" stroke-width="1"/><text x="90.0" y="20.5" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">Privacy-First Local</text></g>
+  <!-- Translucent Feature/Tech Pills -->
+  <g transform="translate(72, 242)"><rect width="149" height="32" rx="16" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/><circle cx="15" cy="16" r="3.5" fill="#22d3ee"/><text x="27" y="20.5" fill="#f1f5f9" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="600">100% Client-Side</text></g><g transform="translate(231, 242)"><rect width="149" height="32" rx="16" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/><circle cx="15" cy="16" r="3.5" fill="#22d3ee"/><text x="27" y="20.5" fill="#f1f5f9" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="600">SheetJS XLSX/CSV</text></g><g transform="translate(390, 242)"><rect width="134" height="32" rx="16" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/><circle cx="15" cy="16" r="3.5" fill="#22d3ee"/><text x="27" y="20.5" fill="#f1f5f9" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="600">Auto BOM Recap</text></g><g transform="translate(534, 242)"><rect width="149" height="32" rx="16" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/><circle cx="15" cy="16" r="3.5" fill="#22d3ee"/><text x="27" y="20.5" fill="#f1f5f9" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5" font-weight="600">Chart.js Visuals</text></g>
 
-  <!-- Subtle Author Signature -->
-  <text x="1152" y="294" text-anchor="end" fill="rgba(255,255,255,0.62)" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5" font-weight="600">Built by Apmaus · github.com/MeksWo</text>
+  <!-- Subtle Author Micro-Bar -->
+  <text x="72" y="326" fill="rgba(226,232,240,0.62)" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.08em">APMAUS · OPEN-SOURCE PORTFOLIO · MIT</text>
+
+  <!-- Bespoke Right Telemetry Artwork -->
+  <g class="floatPanel">
+    
+    <g transform="translate(835, 36)">
+      <rect width="405" height="288" rx="22" fill="rgba(15,23,42,0.64)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+      <!-- Mini Spreadsheet strip -->
+      <rect x="26" y="24" width="353" height="32" rx="8" fill="rgba(99,102,241,0.22)" stroke="rgba(129,140,248,0.42)" stroke-width="1"/>
+      <text x="44" y="44" fill="#e0e7ff" font-family="Cascadia Code, monospace" font-size="11.5" font-weight="700">ID_ORDER  |  TIER  |  KIT BOM  |  STATUS</text>
+      <!-- Grouped Bar Pairs (Install=Indigo/Cyan, Uninstall=Rose) -->
+      <line x1="34" y1="212" x2="371" y2="212" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/>
+      <rect x="52" y="96" width="24" height="116" rx="5" fill="#6366f1"/>
+      <rect x="80" y="142" width="24" height="70" rx="5" fill="#fb7185"/>
+      <rect x="134" y="124" width="24" height="88" rx="5" fill="#22d3ee"/>
+      <rect x="162" y="152" width="24" height="60" rx="5" fill="#fb7185"/>
+      <rect x="216" y="108" width="24" height="104" rx="5" fill="#6366f1"/>
+      <rect x="244" y="168" width="24" height="44" rx="5" fill="#fb7185"/>
+      <rect x="298" y="138" width="24" height="74" rx="5" fill="#22d3ee"/>
+      <rect x="326" y="172" width="24" height="40" rx="5" fill="#fb7185"/>
+      <!-- Legend + Client-side pill -->
+      <circle cx="52" cy="76" r="4.5" fill="#6366f1"/>
+      <text x="64" y="80" fill="#cbd5e1" font-family="Segoe UI, Inter, sans-serif" font-size="11" font-weight="600">PASANG</text>
+      <circle cx="134" cy="76" r="4.5" fill="#fb7185"/>
+      <text x="146" y="80" fill="#cbd5e1" font-family="Segoe UI, Inter, sans-serif" font-size="11" font-weight="600">BONGKAR</text>
+      <rect x="44" y="236" width="317" height="32" rx="16" fill="rgba(34,211,238,0.15)" stroke="rgba(34,211,238,0.42)" stroke-width="1"/>
+      <circle cx="64" cy="252" r="4.5" fill="#22d3ee" class="pulseDot"/>
+      <text x="206" y="256.5" text-anchor="middle" fill="#cffafe" font-family="Segoe UI, Inter, monospace" font-size="11.5" font-weight="700">100% CLIENT-SIDE · XLSX / XLS / CSV</text>
+    </g>
+  </g>
 </svg>
