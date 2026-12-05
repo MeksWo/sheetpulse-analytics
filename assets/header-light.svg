@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 236" width="1200" height="236" role="img" aria-label="SheetPulse Analytics">
+  <defs>
+    <linearGradient id="hbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="52%" stop-color="#EDF6FE"/>
+      <stop offset="100%" stop-color="#C4E2FA"/>
+    </linearGradient>
+    <linearGradient id="hw1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B5DCFA" stop-opacity="0.50"/>
+      <stop offset="100%" stop-color="#5EA9EB" stop-opacity="0.50"/>
+    </linearGradient>
+    <linearGradient id="hw2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E60A6" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#0D325E" stop-opacity="0.88"/>
+    </linearGradient>
+    <clipPath id="hclip"><rect width="1200" height="236" rx="16"/></clipPath>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <g clip-path="url(#hclip)">
+    <rect width="1200" height="236" fill="url(#hbg)"/>
+    <path d="M 0 198 C 280 182, 540 212, 840 180 C 990 164, 1105 170, 1200 178 L 1200 236 L 0 236 Z" fill="url(#hw1)"/>
+    <path d="M 0 214 C 310 202, 600 226, 900 196 C 1030 184, 1125 190, 1200 196 L 1200 236 L 0 236 Z" fill="url(#hw2)"/>
+    <path d="M 0 214 C 310 202, 600 226, 900 196 C 1030 184, 1125 190, 1200 196" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2"/>
+        <g transform="translate(898, 28)" fill="none">
+      <rect width="248" height="142" rx="14" fill="rgba(255,255,255,0.90)" stroke="#C9E0F7" stroke-width="1.2"/>
+      <line x1="24" y1="112" x2="224" y2="112" stroke="#6BAFE9" stroke-width="1.1"/>
+      <rect x="34" y="66" width="22" height="46" rx="4" fill="#0E3462"/>
+      <rect x="64" y="46" width="22" height="66" rx="4" fill="#2A76C4"/>
+      <rect x="104" y="34" width="22" height="78" rx="4" fill="#2A76C4"/>
+      <rect x="134" y="54" width="22" height="58" rx="4" fill="#78BDF6"/>
+      <rect x="174" y="24" width="22" height="88" rx="4" fill="#78BDF6"/>
+      <rect x="204" y="60" width="16" height="52" rx="4" fill="rgba(29,99,176,0.26)"/>
+      <text x="24" y="130" class="mono" font-size="10" fill="#537496">100% BROWSER RAM · ZERO UPLOAD</text>
+    </g>
+    <text x="60" y="58" class="mono" font-size="11.5" font-weight="600" letter-spacing="0.14em" fill="#1D63B0">CLIENT-SIDE EXCEL / CSV RECAP</text>
+    <text x="58" y="108" class="sans" font-size="44" font-weight="700" letter-spacing="-0.025em" fill="#0B2242">SheetPulse Analytics</text>
+    <text x="60" y="142" class="sans" font-size="15.5" fill="#385F89">Klasifikasi order 11 cabang, kalkulator BOM &amp; grafik Chart.js langsung di browser</text>
+        <g transform="translate(60, 166)">
+      <rect width="150" height="27" rx="13.5" fill="rgba(29,99,176,0.08)" stroke="rgba(29,99,176,0.26)" stroke-width="1"/>
+      <text x="75" y="17.5" text-anchor="middle" class="mono" font-size="11.2" fill="#13457D">100% Client-Side</text>
+    </g>    <g transform="translate(220, 166)">
+      <rect width="119" height="27" rx="13.5" fill="rgba(29,99,176,0.08)" stroke="rgba(29,99,176,0.26)" stroke-width="1"/>
+      <text x="59.5" y="17.5" text-anchor="middle" class="mono" font-size="11.2" fill="#13457D">SheetJS XLSX</text>
+    </g>    <g transform="translate(349, 166)">
+      <rect width="89" height="27" rx="13.5" fill="rgba(29,99,176,0.08)" stroke="rgba(29,99,176,0.26)" stroke-width="1"/>
+      <text x="44.5" y="17.5" text-anchor="middle" class="mono" font-size="11.2" fill="#13457D">Chart.js</text>
+    </g>    <g transform="translate(448, 166)">
+      <rect width="127" height="27" rx="13.5" fill="rgba(29,99,176,0.08)" stroke="rgba(29,99,176,0.26)" stroke-width="1"/>
+      <text x="63.5" y="17.5" text-anchor="middle" class="mono" font-size="11.2" fill="#13457D">Built-in Demo</text>
+    </g>
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="234.5" rx="15.25" fill="none" stroke="#C9E0F7" stroke-width="1.2"/>
+</svg>

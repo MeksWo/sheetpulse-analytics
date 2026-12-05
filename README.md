@@ -1,28 +1,68 @@
-# SheetPulse Analytics
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg" />
+  <img src="assets/header-dark.svg" alt="SheetPulse Analytics" width="100%" />
+</picture>
 
-Tool kecil untuk klasifikasi data order (`.xlsx`, `.xls`, `.csv`) dan hitung kebutuhan material/BOM langsung di browser pakai **SheetJS** dan **Chart.js**. Semua file diproses di memori browser lokal — tidak ada data yang dikirim ke server.
+<p align="center">
+  <a href="#cara-coba-langsung">Coba Langsung</a> &nbsp;·&nbsp;
+  <a href="#preview">Preview</a> &nbsp;·&nbsp;
+  <a href="#alur-proses-lokal">Arsitektur</a> &nbsp;·&nbsp;
+  <a href="#host-di-google-apps-script-opsional">Apps Script</a>
+</p>
 
-![SheetPulse Analytics](assets/preview.png)
+Tool web untuk klasifikasi data order (`.xlsx`, `.xls`, `.csv`) dan hitung kebutuhan material (BOM) langsung di browser pakai **SheetJS** dan **Chart.js**. Semua file diproses di memori browser lokal — tidak ada data yang diupload ke server.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>100% Lokal di Browser</strong><br />
+      Membaca <code>.xlsx</code>, <code>.xls</code>, dan <code>.csv</code> langsung lewat <code>FileReader</code> + SheetJS (<code>XLSX.read</code>) tanpa mengirim file ke backend mana pun.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Rule Engine 11 Cabang</strong><br />
+      <code>olahDataLogika()</code> mengevaluasi instalasi baru, 9 jalur upgrade/downgrade paket, dan migrasi perangkat antar kombinasi Standard/Enterprise &amp; Prabayar/Kontrak.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Rekap BOM &amp; Estimasi Kabel</strong><br />
+      Menghitung otomatis kebutuhan kit (<code>Modul Std/Pro</code>, <code>Enclosure Box Pro</code>, <code>Gateway</code>, <code>Terminal</code>) serta total kabel <code>20m</code> / <code>30m</code>.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Demo Bawaan 24 Baris</strong><br />
+      Klik <strong>Muat Data Demo (24 Baris)</strong> saat membuka <code>src/Index.html</code> secara offline untuk langsung tes KPI card, grafik Chart.js, dan ekspor <code>.txt</code>.
+    </td>
+  </tr>
+</table>
 
 ## Cara Coba Langsung
 
 Tidak perlu deploy dulu kalau cuma mau coba:
 
 1. Buka [`src/Index.html`](src/Index.html) langsung di browser.
-2. Klik **Muat Data Demo (24 Baris)** untuk tes dengan data contoh bawaan, atau upload file Excel/CSV dari [`sample-data/`](sample-data/).
+2. Klik **Muat Data Demo (24 Baris)**, atau upload file contoh dari [`sample-data/`](sample-data/) (`sample_orders.xlsx` / `sample_orders.csv`).
 
-## Yang Dikerjakan Tool Ini
+## Alur Proses Lokal
 
-- **Parsing lokal** `.xlsx`, `.xls`, dan `.csv` lewat `FileReader` + SheetJS (`XLSX.read`).
-- **Klasifikasi 11 cabang** (`olahDataLogika()`): instalasi baru, 9 jalur upgrade/downgrade paket, dan migrasi perangkat antar kombinasi Standard/Enterprise serta Prabayar/Kontrak.
-- **Rekap BOM & kabel otomatis:** menghitung kebutuhan kit perangkat (`Modul Std/Pro`, `Enclosure Box Pro`, `Gateway`, `Terminal`) dan estimasi kabel (`20m` / `30m`).
-- **Visualisasi & ekspor:** KPI card, drill-down per kategori, grafik batang Chart.js, dan hasil rekap teks tab-aligned siap copy/simpan (`.txt`).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/flow-light.svg" />
+  <img src="assets/flow-dark.svg" alt="SheetPulse Local Browser Pipeline" width="100%" />
+</picture>
 
-## Struktur File
+## Preview
+
+<p align="center">
+  <img src="assets/preview.png" alt="SheetPulse Analytics Preview" width="88%" />
+</p>
+
+<details>
+<summary><strong>Struktur File &amp; Data Contoh (Dummy)</strong></summary>
 
 ```text
 sheetpulse-analytics/
-├── assets/preview.png
+├── assets/
 ├── sample-data/
 │   ├── sample_orders.csv       # 24 baris data dummy
 │   └── sample_orders.xlsx
@@ -32,16 +72,18 @@ sheetpulse-analytics/
 └── appsscript.json
 ```
 
-Semua dataset di `sample-data/` berisi data dummy.
+</details>
 
 ## Host di Google Apps Script (Opsional)
 
 Kalau ingin diakses tim lewat URL Web App Google Workspace:
 
-1. Buat project baru di [script.google.com](https://script.google.com/) dan salin `src/Kode.gs` + `src/Index.html` (atau pakai `clasp push` dari direktori `src`).
+1. Buat project baru di [script.google.com](https://script.google.com/) dan salin `src/Kode.gs` + `src/Index.html` (atau pakai `clasp push` dari `--rootDir src`).
 2. Tidak butuh Spreadsheet ID maupun Script Properties.
 3. Deploy lewat **Deploy → New deployment → Web app**.
 
-## License
+---
 
-[MIT](LICENSE)
+<p align="center">
+  <sub><a href="LICENSE">MIT License</a> · <a href="https://github.com/MeksWo">github.com/MeksWo</a></sub>
+</p>
