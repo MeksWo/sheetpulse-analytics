@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SheetPulse Analytics • Rekapitulasi Order &amp; Perangkat</title>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+    
+    :root {
+      --brand-accent: #06b6d4;
+      --brand-danger: #f43f5e;
+      --brand-amber: #f59e0b;
+      --brand-primary: #4f46e5;
+      --bg-color: #F8FAFC;
+      --white: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    body { 
+      background-color: var(--bg-color); 
+      color: var(--text-main); 
+      padding: 20px; 
+      line-height: 1.6; 
+      min-height: 100vh; 
+      display: flex; 
+      flex-direction: column; 
+    }
+
+    /* PENGATURAN KONSISTENSI LEBAR DESKTOP */
+    .header, 
+    .upload-container, 
+    #dashboardArea, 
+    .footer {
+      max-width: 1200px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    /* HEADER MODERN KORPORAT */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(135deg, #0F172A 0%, var(--brand-primary) 100%); 
+      padding: 24px 32px; border-radius: 16px; 
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.18); margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+    .header-content { display: flex; align-items: center; z-index: 2; }
+    .header img { 
+      height: 60px; object-fit: contain; margin-right: 20px; 
+      background: var(--white); padding: 8px; border-radius: 12px;
+    }
+    .header-text h1 { color: var(--white); font-size: 24px; font-weight: 900; letter-spacing: -0.5px;}
+    .header-text h1 span { color: var(--brand-accent); }
+    .header-text p { color: #CBD5E1; font-size: 13px; font-weight: 500; margin-top: 2px; text-transform: uppercase; letter-spacing: 1px;}
+
+    /* UPLOADER */
+    .upload-container { background: var(--white); border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); margin-bottom: 24px; border: 1px solid var(--border-color); }
+    .upload-box {
+      background: #F8FAFC; border: 2px dashed #94A3B8; border-radius: 12px;
+      padding: 35px 20px; text-align: center; transition: all 0.3s ease; cursor: pointer;
+    }
+    .upload-box:hover { background: #F0F9FF; border-color: var(--brand-accent); }
+    .upload-box label { font-size: 16px; font-weight: 800; color: var(--brand-primary); cursor: pointer; display: block; }
+    .upload-box input { display: none; }
+    
+    .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+    .btn {
+      padding: 12px 24px; border-radius: 8px; font-weight: 700; font-size: 14px;
+      cursor: pointer; transition: all 0.3s; border: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--brand-accent); color: var(--white); margin-top: 15px;}
+    .btn-primary:hover { background: #4338ca; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0, 175, 240, 0.3); }
+    .btn-outline { background: var(--white); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-outline:hover { background: #F1F5F9; transform: translateY(-2px); }
+
+    /* CARDS UTAMA */
+    .section-card {
+      background: var(--white); border-radius: 16px; padding: 28px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02); margin-bottom: 24px; border: 1px solid var(--border-color);
+    }
+    .section-title {
+      font-size: 16px; font-weight: 800; color: var(--brand-primary); margin-bottom: 15px;
+      display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #F1F5F9; padding-bottom: 15px;
+    }
+    .section-title-simple { font-size: 17px; font-weight: 800; color: var(--brand-primary); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+    /* KOTAK OUTPUT LAPORAN (CLEAN) */
+    .text-output-container { background: #FFFFFF; padding: 20px; border-radius: 12px; border: 1px solid #BAE6FD; box-shadow: inset 0 2px 8px rgba(0,0,0,0.01); }
+    .text-output { font-family: 'Courier New', Courier, monospace; font-size: 15px; line-height: 1.8; white-space: pre-wrap; font-weight: 700; color: #1E293B; overflow-x: auto; }
+
+    /* AKORDION UI */
+    details { background: var(--white); margin-bottom: 12px; border-radius: 8px; border: 1px solid var(--border-color); overflow: hidden; transition: all 0.2s ease; }
+    summary { padding: 18px 22px; font-weight: 700; font-size: 15px; cursor: pointer; color: #0F172A; list-style: none; display: flex; justify-content: space-between; align-items: center; background: var(--white); transition: background 0.2s;}
+    summary:hover { background: #F8FAFC; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; font-size: 22px; font-weight: 300; color: #94A3B8; }
+    details[open] summary::after { content: '−'; }
+    details[open] summary { border-bottom: 1px solid var(--border-color); }
+    .details-content { padding: 24px; background: #FFFFFF; }
+
+    /* LIST RINCIAN */
+    .group-label { font-size: 13px; font-weight: 800; color: var(--white); margin: 24px 0 12px 0; background: var(--brand-primary); display: inline-block; padding: 6px 14px; border-radius: 6px; letter-spacing: 0.5px; }
+    .group-label:first-child { margin-top: 0; }
+    .list-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #E2E8F0; }
+    .list-item:last-child { border-bottom: none; }
+    .list-label { font-size: 14px; font-weight: 600; color: #334155; }
+    .list-value { font-size: 16px; font-weight: 900; color: var(--brand-accent); }
+
+    /* GRID METRIK BAWAH */
+    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card-kpi {
+      background: var(--white); padding: 22px; border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02); display: flex; flex-direction: column;
+      position: relative; overflow: hidden; border: 1px solid var(--border-color);
+    }
+    .card-kpi::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; }
+    .kpi-dark::before { background: var(--brand-primary); }
+    .kpi-cyan::before { background: var(--brand-accent); }
+    .kpi-light::before { background: var(--brand-amber); }
+    .kpi-red::before { background: var(--brand-danger); }
+    .kpi-label { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 32px; font-weight: 900; color: var(--text-main); line-height: 1; }
+
+    #loader { display: none; color: var(--brand-accent); font-weight: 800; margin-top: 16px; font-size: 14px; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+    .d-none { display: none !important; }
+
+    /* FOOTER RESPONSIVE (DESKTOP & MOBILE) */
+    .footer {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 22px 28px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+      border: 1px solid var(--border-color);
+      margin-top: auto; /* Memastikan footer selalu di bawah pada Desktop/Mobile */
+      text-align: center;
+      position: relative;
+    }
+    .footer-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      color: var(--brand-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .footer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .footer-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #10B981;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.4);
+    }
+    .footer-sep {
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+    .footer-app-name {
+      color: var(--brand-primary);
+    }
+    .footer-divider {
+      height: 1px;
+      background-color: var(--border-color);
+      margin: 14px auto;
+      width: 100%;
+      max-width: 520px;
+    }
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .footer-title {
+      color: var(--brand-accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+    .footer-names {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .creator-name {
+      white-space: nowrap;
+    }
+    .creator-x {
+      color: var(--brand-accent);
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    /* MEDIA QUERIES MOBILE RESPONSIVE */
+    @media (max-width: 768px) {
+      body { padding: 12px; }
+      .header { flex-direction: column; text-align: center; padding: 20px 16px; margin-bottom: 16px; }
+      .header-content { flex-direction: column; }
+      .header img { margin-right: 0; margin-bottom: 12px; height: 48px; }
+      .upload-container { padding: 16px; margin-bottom: 16px; }
+      .upload-box { padding: 25px 14px; }
+      .section-card { padding: 18px 14px; margin-bottom: 16px; }
+      .section-title { flex-direction: column; gap: 12px; align-items: stretch; }
+      .btn-group { flex-direction: column; width: 100%; }
+      .btn { width: 100%; justify-content: center; }
+
+      /* FOOTER RESPONSIVE KHUSUS MOBILE */
+      .footer { padding: 18px 14px; margin-top: 20px; }
+      .footer-top { font-size: 12.5px; flex-direction: column; gap: 4px; }
+      .footer-sep { display: none; }
+      .footer-divider { margin: 12px auto; width: 85%; }
+      .footer-names { font-size: 13.5px; flex-direction: column; gap: 3px; }
+      .creator-name { white-space: normal; }
+      .creator-x { font-size: 11px; opacity: 0.8; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-content">
+      <svg style="height:56px;width:56px;margin-right:18px;background:#ffffff;padding:8px;border-radius:12px;flex-shrink:0;" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SheetPulse Logo">
+        <defs>
+          <linearGradient id="spGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4f46e5"/>
+            <stop offset="100%" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <rect width="44" height="44" rx="11" fill="url(#spGrad)"/>
+        <rect x="10" y="22" width="5" height="11" rx="1.5" fill="#ffffff"/>
+        <rect x="19" y="15" width="5" height="18" rx="1.5" fill="#a5f3fc"/>
+        <rect x="28" y="10" width="5" height="23" rx="1.5" fill="#34d399"/>
+      </svg>
+      <div class="header-text">
+        <h1>SHEETPULSE <span>ANALYTICS</span></h1>
+        <p>Client-Side Excel &amp; Order Fulfillment Recap Engine</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA UPLOAD -->
+  <div class="upload-container">
+    <div class="upload-box" onclick="document.getElementById('fileUpload').click()">
+      <div style="font-size: 28px; margin-bottom: 8px;">📄</div>
+      <label>KLIK ATAU TARUH FILE EXCEL / CSV ORDER DI SINI</label>
+      <span style="font-size: 13px; color: var(--text-muted); font-weight: 500; display:block; margin-top:8px;">100% Diproses di Browser · Mendukung .XLSX / .XLS / .CSV</span>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:15px;">
+        <button type="button" class="btn btn-primary" style="margin-top:0;pointer-events:none;">Pilih File Data</button>
+        <button type="button" class="btn btn-outline" id="btnLoadDemo" style="margin-top:0;pointer-events:auto;" onclick="event.stopPropagation(); muatDataDemo();">Muat Data Demo (24 Baris)</button>
+      </div>
+      <input type="file" id="fileUpload" accept=".xlsx, .xls, .csv">
+      <div id="loader">⚡ Menganalisis Logika Data Secara Real-Time...</div>
+    </div>
+  </div>
+
+  <!-- KONTEN UTAMA -->
+  <div id="dashboardArea" class="d-none">
+    
+    <!-- 1. LAPORAN AKHIR -->
+    <div class="section-card" style="border-top: 5px solid var(--brand-accent);">
+      <div class="section-title">
+        <span>📝 FORMAT LAPORAN AKHIR (SIAP SALIN)</span>
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="salinTeksLaporan()">📋 Salin Teks</button>
+          <button class="btn btn-primary" onclick="unduhTeksLaporan()" style="margin-top:0;">📥 Download TXT</button>
+        </div>
+      </div>
+      <div class="text-output-container">
+        <div class="text-output" id="teksLaporan"></div>
+      </div>
+    </div>
+
+    <!-- 2. RINCIAN KATEGORI -->
+    <div class="section-card">
+      <div class="section-title-simple">🔍 Rincian Kategori Transaksi</div>
+      
+      <details>
+        <summary>Order Instalasi Baru</summary>
+        <div class="details-content" id="list-ib"></div>
+      </details>
+
+      <details>
+        <summary>Order Upgrade Paket</summary>
+        <div class="details-content">
+          <span class="group-label">UPGRADE PAKET TIER STANDARD</span><div id="list-up1"></div>
+          <span class="group-label">UPGRADE STANDARD + MIGRASI KE PRABAYAR</span><div id="list-up1-mig-pre"></div>
+          <span class="group-label">UPGRADE STANDARD + MIGRASI KE KONTRAK</span><div id="list-up1-mig-kon"></div>
+          <span class="group-label">UPGRADE STANDARD KE ENTERPRISE</span><div id="list-up1-to-ent"></div>
+          <span class="group-label">DOWNGRADE ENTERPRISE KE STANDARD</span><div id="list-up-ent-to-std"></div>
+          <span class="group-label">UPGRADE PAKET TIER ENTERPRISE</span><div id="list-up-ent"></div>
+          <span class="group-label">UPGRADE ENTERPRISE + MIGRASI KE PRABAYAR</span><div id="list-up-ent-mig-pre"></div>
+          <span class="group-label">UPGRADE ENTERPRISE + MIGRASI KE KONTRAK</span><div id="list-up-ent-mig-kon"></div>
+          <span class="group-label">ENCLOSURE BOX PRO &amp; HIGH-CAPACITY KIT</span><div id="list-up-lain"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Order Migrasi Perangkat</summary>
+        <div class="details-content" id="list-mig"></div>
+      </details>
+    </div>
+
+    <!-- 3. METRIK & GRAFIK -->
+    <div class="section-card">
+      <div class="section-title-simple">📊 Ringkasan Metrik Visual</div>
+      <div class="grid-kpi">
+        <div class="card-kpi kpi-dark"><div class="kpi-label">TOTAL DATA DIPROSES</div><div class="kpi-value" id="kpiTotal">0</div></div>
+        <div class="card-kpi kpi-cyan"><div class="kpi-label">MODUL STANDARD (BARU)</div><div class="kpi-value" id="kpiModStd">0</div></div>
+        <div class="card-kpi kpi-light"><div class="kpi-label">TERMINAL PRABAYAR STD</div><div class="kpi-value" id="kpiTermPre">0</div></div>
+        <div class="card-kpi kpi-red"><div class="kpi-label">KABEL INSTALASI STD (M)</div><div class="kpi-value" id="kpiKabelStd">0</div></div>
+      </div>
+      
+      <div style="margin-top: 20px; padding: 20px; border-radius: 12px; border: 1px solid #E2E8F0;">
+        <canvas id="chartMaterial" height="90"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-badge">
+        <span class="footer-dot"></span>
+        <span>SHEETPULSE ANALYTICS</span>
+      </div>
+      <span class="footer-sep">&bull;</span>
+      <span class="footer-app-name">Client-Side Order &amp; Inventory Recap</span>
+    </div>
+    
+    <div class="footer-divider"></div>
+
+    <div class="footer-bottom">
+      <div class="footer-title">OPEN-SOURCE PORTFOLIO PROJECT</div>
+      <div class="footer-names">
+        <span class="creator-name">Built by Apmaus &bull; github.com/MeksWo</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let grafikChart = null;
+
+    function buatList(idKontainer, dataObjek) {
+      const kontainer = document.getElementById(idKontainer);
+      kontainer.innerHTML = '';
+      let html = '<div style="display:flex; flex-direction:column; gap:4px;">';
+      for(let kunci in dataObjek) {
+        html += `
+          <div class="list-item">
+            <span class="list-label">${kunci}</span>
+            <span class="list-value">${dataObjek[kunci].toLocaleString()}</span>
+          </div>
+        `;
+      }
+      html += '</div>';
+      kontainer.innerHTML = html;
+    }
+
+    document.getElementById('fileUpload').addEventListener('change', function(e) {
+      let file = e.target.files[0];
+      if (!file) return;
+      
+      document.getElementById('loader').style.display = 'block';
+      document.getElementById('dashboardArea').classList.add('d-none');
+
+      let pembaca = new FileReader();
+      pembaca.onload = function(e) {
+        let arrayData = new Uint8Array(e.target.result);
+        let bukuKerja = XLSX.read(arrayData, {type: 'array'});
+        
+        let namaSheet = bukuKerja.SheetNames.includes('Sheet1') ? 'Sheet1' : bukuKerja.SheetNames[0];
+        let jsonExcel = XLSX.utils.sheet_to_json(bukuKerja.Sheets[namaSheet], {defval: ""});
+        
+        setTimeout(() => olahDataLogika(jsonExcel), 500); 
+      };
+      pembaca.readAsArrayBuffer(file);
+    });
+
+    function muatDataDemo() {
+      document.getElementById('loader').style.display = 'block';
+      document.getElementById('dashboardArea').classList.add('d-none');
+      const demoData = [
+        { ID_ORDER: "ORD-2601", JENIS_ORDER: "INSTALASI BARU", KAPASITAS_LAMA: 0, KAPASITAS_BARU: 50, PAKET_LAMA: "", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2602", JENIS_ORDER: "INSTALASI BARU", KAPASITAS_LAMA: 0, KAPASITAS_BARU: 80, PAKET_LAMA: "", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2603", JENIS_ORDER: "INSTALASI BARU", KAPASITAS_LAMA: 0, KAPASITAS_BARU: 100, PAKET_LAMA: "", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2604", JENIS_ORDER: "INSTALASI BARU", KAPASITAS_LAMA: 0, KAPASITAS_BARU: 250, PAKET_LAMA: "", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2605", JENIS_ORDER: "INSTALASI BARU", KAPASITAS_LAMA: 0, KAPASITAS_BARU: 450, PAKET_LAMA: "", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2606", JENIS_ORDER: "INSTALASI BARU", KAPASITAS_LAMA: 0, KAPASITAS_BARU: 800, PAKET_LAMA: "", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2607", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 50, KAPASITAS_BARU: 100, PAKET_LAMA: "PRABAYAR", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2608", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 80, KAPASITAS_BARU: 100, PAKET_LAMA: "KONTRAK", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2609", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 50, KAPASITAS_BARU: 80, PAKET_LAMA: "PRABAYAR", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2610", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 50, KAPASITAS_BARU: 250, PAKET_LAMA: "PRABAYAR", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2611", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 100, KAPASITAS_BARU: 600, PAKET_LAMA: "KONTRAK", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2612", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 250, KAPASITAS_BARU: 80, PAKET_LAMA: "PRABAYAR", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2613", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 450, KAPASITAS_BARU: 100, PAKET_LAMA: "KONTRAK", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2614", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 250, KAPASITAS_BARU: 450, PAKET_LAMA: "PRABAYAR", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2615", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 300, KAPASITAS_BARU: 500, PAKET_LAMA: "KONTRAK", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2616", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 350, KAPASITAS_BARU: 800, PAKET_LAMA: "KONTRAK", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2617", JENIS_ORDER: "UPGRADE PAKET", KAPASITAS_LAMA: 750, KAPASITAS_BARU: 400, PAKET_LAMA: "KONTRAK", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2618", JENIS_ORDER: "MIGRASI PERANGKAT", KAPASITAS_LAMA: 80, KAPASITAS_BARU: 80, PAKET_LAMA: "KONTRAK", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2619", JENIS_ORDER: "MIGRASI PERANGKAT", KAPASITAS_LAMA: 100, KAPASITAS_BARU: 100, PAKET_LAMA: "PRABAYAR", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2620", JENIS_ORDER: "MIGRASI PERANGKAT", KAPASITAS_LAMA: 250, KAPASITAS_BARU: 250, PAKET_LAMA: "KONTRAK", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2621", JENIS_ORDER: "MIGRASI PERANGKAT", KAPASITAS_LAMA: 700, KAPASITAS_BARU: 700, PAKET_LAMA: "KONTRAK", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2622", JENIS_ORDER: "MIGRASI PERANGKAT", KAPASITAS_LAMA: 300, KAPASITAS_BARU: 300, PAKET_LAMA: "PRABAYAR", PAKET_BARU: "KONTRAK" },
+        { ID_ORDER: "ORD-2623", JENIS_ORDER: "INSTALASI BARU", KAPASITAS_LAMA: 0, KAPASITAS_BARU: 50, PAKET_LAMA: "", PAKET_BARU: "PRABAYAR" },
+        { ID_ORDER: "ORD-2624", JENIS_ORDER: "INSTALASI BARU", KAPASITAS_LAMA: 0, KAPASITAS_BARU: 150, PAKET_LAMA: "", PAKET_BARU: "PRABAYAR" }
+      ];
+      setTimeout(() => olahDataLogika(demoData), 250);
+    }
+
+    function cekTierKapasitas(kapasitas) {
+      let k = parseFloat(kapasitas);
+      if (isNaN(k) || k <= 0) return 'UNKNOWN';
+      if (k <= 100) return 'STANDARD';
+      if (k <= 10000) return 'ENTERPRISE';
+      return 'UNKNOWN';
+    }
+
+    function cekModelPaket(paketStr) {
+      let s = (paketStr || '').toUpperCase();
+      return s.includes('PRABAYAR') || s.includes('PREPAID') ? 'PRABAYAR' : 'KONTRAK';
+    }
+
+    function perluEnclosurePro(kapasitas) {
+      let k = parseFloat(kapasitas);
+      return !isNaN(k) && k >= 400 && k <= 1500;
+    }
+
+    function pakaiModulPro(kapasitas) {
+      let k = parseFloat(kapasitas);
+      return !isNaN(k) && k < 500;
+    }
+
+    function isHighCapKit(kapasitas) {
+      let k = parseFloat(kapasitas);
+      return !isNaN(k) && k >= 500;
+    }
+
+    function olahDataLogika(data) {
+      let out = {
+        psg_kon_std: 0, bkr_kon_std: 0,
+        psg_kon_ent_sl: 0, bkr_kon_ent_sl: 0,
+        psg_kon_ent_hc: 0, bkr_kon_ent_hc: 0,
+        psg_pre_std: 0, bkr_pre_std: 0,
+        psg_pre_ent: 0, bkr_pre_ent: 0,
+        psg_mod_std: 0, bkr_mod_std: 0,
+        psg_mod_pro: 0, bkr_mod_pro: 0,
+        psg_box: 0, bkr_box: 0
+      };
+
+      let dt_ib = {
+        'PASANG GATEWAY ENTERPRISE STD': 0, 'PASANG TERMINAL PRABAYAR ENT': 0, 'PASANG MODUL KONTROL PRO': 0,
+        'PASANG TERMINAL PRABAYAR STD': 0, 'PASANG GATEWAY KONTRAK STD': 0, 'PASANG MODUL KONTROL STD': 0,
+        'KABEL INSTALASI STD (M)': 0, 'KABEL INSTALASI ENT (M)': 0, 'PASANG GATEWAY HIGH-CAP': 0, 'PASANG ENCLOSURE BOX PRO': 0
+      };
+      let dt_up_std = { 'BONGKAR MODUL STD': 0, 'PASANG MODUL STD': 0 };
+      let dt_up_std_mig_pre = { 'BONGKAR MODUL STD': 0, 'PASANG MODUL STD': 0, 'BONGKAR GATEWAY KONTRAK STD': 0, 'PASANG TERMINAL PRABAYAR STD': 0 };
+      let dt_up_std_mig_kon = { 'BONGKAR MODUL STD': 0, 'PASANG MODUL STD': 0, 'BONGKAR TERMINAL PRABAYAR STD': 0, 'PASANG GATEWAY KONTRAK STD': 0 };
+      let dt_up_std_to_ent = { 'BONGKAR TERMINAL PRABAYAR STD': 0, 'BONGKAR GATEWAY KONTRAK STD': 0, 'PASANG TERMINAL PRABAYAR ENT': 0, 'PASANG GATEWAY KONTRAK ENT': 0, 'BONGKAR MODUL STD': 0, 'PASANG MODUL PRO': 0 };
+      let dt_up_ent_to_std = { 'BONGKAR MODUL PRO': 0, 'BONGKAR TERMINAL PRABAYAR ENT': 0, 'BONGKAR GATEWAY KONTRAK ENT': 0, 'PASANG MODUL STD': 0, 'PASANG TERMINAL PRABAYAR STD': 0, 'PASANG GATEWAY KONTRAK STD': 0 };
+      let dt_up_ent = { 'BONGKAR MODUL PRO': 0, 'PASANG MODUL PRO': 0 };
+      let dt_up_ent_mig_pre = { 'BONGKAR MODUL PRO': 0, 'PASANG MODUL PRO': 0, 'BONGKAR GATEWAY ENTERPRISE STD': 0, 'PASANG TERMINAL PRABAYAR ENT': 0 };
+      let dt_up_ent_mig_kon = { 'BONGKAR MODUL PRO': 0, 'PASANG MODUL PRO': 0, 'BONGKAR TERMINAL PRABAYAR ENT': 0, 'PASANG GATEWAY ENTERPRISE STD': 0 };
+      let dt_up_lain = { 'PASANG ENCLOSURE BOX PRO': 0, 'BONGKAR GATEWAY ENTERPRISE STD': 0, 'PASANG GATEWAY HIGH-CAP': 0 };
+      let dt_mig = {
+        'PASANG TERMINAL PRABAYAR ENT': 0, 'BONGKAR GATEWAY ENTERPRISE STD': 0,
+        'PASANG TERMINAL PRABAYAR STD': 0, 'BONGKAR GATEWAY KONTRAK STD': 0,
+        'PASANG GATEWAY KONTRAK STD': 0, 'BONGKAR TERMINAL PRABAYAR STD': 0,
+        'PASANG GATEWAY KONTRAK ENT': 0, 'BONGKAR TERMINAL PRABAYAR ENT': 0
+      };
+
+      data.forEach(baris => {
+        let trx = (baris['JENIS_ORDER'] || '').toString().trim().toUpperCase();
+        let kap_baru = baris['KAPASITAS_BARU'];
+        let kap_lama = baris['KAPASITAS_LAMA'];
+        let tier = cekTierKapasitas(kap_baru);
+        let tier_lama = cekTierKapasitas(kap_lama);
+        let model = cekModelPaket((baris['PAKET_BARU'] || '').toString());
+        let model_lama = cekModelPaket((baris['PAKET_LAMA'] || '').toString());
+
+        if (trx === 'INSTALASI BARU') {
+          if (perluEnclosurePro(kap_baru)) { dt_ib['PASANG ENCLOSURE BOX PRO']++; out.psg_box++; }
+          if (tier === 'STANDARD') {
+            dt_ib['PASANG MODUL KONTROL STD']++; out.psg_mod_std++;
+            if (model === 'KONTRAK') { dt_ib['PASANG GATEWAY KONTRAK STD']++; out.psg_kon_std++; }
+            else { dt_ib['PASANG TERMINAL PRABAYAR STD']++; out.psg_pre_std++; }
+          } else if (tier === 'ENTERPRISE') {
+            if (pakaiModulPro(kap_baru)) { dt_ib['PASANG MODUL KONTROL PRO']++; out.psg_mod_pro++; }
+            if (model === 'KONTRAK') {
+              if (isHighCapKit(kap_baru)) { dt_ib['PASANG GATEWAY HIGH-CAP']++; out.psg_kon_ent_hc++; }
+              else { dt_ib['PASANG GATEWAY ENTERPRISE STD']++; out.psg_kon_ent_sl++; }
+            } else {
+              dt_ib['PASANG TERMINAL PRABAYAR ENT']++; out.psg_pre_ent++;
+            }
+          }
+        }
+        else if (trx === 'UPGRADE PAKET') {
+          let is_kap_berubah = parseFloat(kap_lama) !== parseFloat(kap_baru);
+          if (perluEnclosurePro(kap_baru)) { dt_up_lain['PASANG ENCLOSURE BOX PRO']++; out.psg_box++; }
+
+          if (tier_lama === 'STANDARD' && tier === 'STANDARD') {
+            if (model_lama === 'KONTRAK' && model === 'PRABAYAR') {
+              if (is_kap_berubah) { dt_up_std_mig_pre['BONGKAR MODUL STD']++; out.bkr_mod_std++; dt_up_std_mig_pre['PASANG MODUL STD']++; out.psg_mod_std++; }
+              dt_up_std_mig_pre['BONGKAR GATEWAY KONTRAK STD']++; out.bkr_kon_std++;
+              dt_up_std_mig_pre['PASANG TERMINAL PRABAYAR STD']++; out.psg_pre_std++;
+            } else if (model_lama === 'PRABAYAR' && model === 'KONTRAK') {
+              if (is_kap_berubah) { dt_up_std_mig_kon['BONGKAR MODUL STD']++; out.bkr_mod_std++; dt_up_std_mig_kon['PASANG MODUL STD']++; out.psg_mod_std++; }
+              dt_up_std_mig_kon['BONGKAR TERMINAL PRABAYAR STD']++; out.bkr_pre_std++;
+              dt_up_std_mig_kon['PASANG GATEWAY KONTRAK STD']++; out.psg_kon_std++;
+            } else if (is_kap_berubah) {
+              dt_up_std['BONGKAR MODUL STD']++; out.bkr_mod_std++;
+              dt_up_std['PASANG MODUL STD']++; out.psg_mod_std++;
+            }
+          }
+          else if (tier_lama === 'STANDARD' && tier === 'ENTERPRISE') {
+            dt_up_std_to_ent['BONGKAR MODUL STD']++; out.bkr_mod_std++;
+            if (pakaiModulPro(kap_baru)) { dt_up_std_to_ent['PASANG MODUL PRO']++; out.psg_mod_pro++; }
+            if (model_lama === 'PRABAYAR') { dt_up_std_to_ent['BONGKAR TERMINAL PRABAYAR STD']++; out.bkr_pre_std++; }
+            else { dt_up_std_to_ent['BONGKAR GATEWAY KONTRAK STD']++; out.bkr_kon_std++; }
+            if (model === 'PRABAYAR') { dt_up_std_to_ent['PASANG TERMINAL PRABAYAR ENT']++; out.psg_pre_ent++; }
+            else {
+              if (isHighCapKit(kap_baru)) { dt_up_lain['PASANG GATEWAY HIGH-CAP']++; out.psg_kon_ent_hc++; }
+              else { dt_up_std_to_ent['PASANG GATEWAY KONTRAK ENT']++; out.psg_kon_ent_sl++; }
+            }
+          }
+          else if (tier_lama === 'ENTERPRISE' && tier === 'STANDARD') {
+            if (pakaiModulPro(kap_lama)) { dt_up_ent_to_std['BONGKAR MODUL PRO']++; out.bkr_mod_pro++; }
+            dt_up_ent_to_std['PASANG MODUL STD']++; out.psg_mod_std++;
+            if (model_lama === 'PRABAYAR') { dt_up_ent_to_std['BONGKAR TERMINAL PRABAYAR ENT']++; out.bkr_pre_ent++; }
+            else {
+              if (isHighCapKit(kap_lama)) { out.bkr_kon_ent_hc++; }
+              else { dt_up_ent_to_std['BONGKAR GATEWAY KONTRAK ENT']++; out.bkr_kon_ent_sl++; }
+            }
+            if (model === 'PRABAYAR') { dt_up_ent_to_std['PASANG TERMINAL PRABAYAR STD']++; out.psg_pre_std++; }
+            else { dt_up_ent_to_std['PASANG GATEWAY KONTRAK STD']++; out.psg_kon_std++; }
+          }
+          else if (tier_lama === 'ENTERPRISE' && tier === 'ENTERPRISE') {
+            if (model_lama === 'PRABAYAR' && model === 'KONTRAK') {
+              if (is_kap_berubah) {
+                if (pakaiModulPro(kap_lama)) { dt_up_ent_mig_kon['BONGKAR MODUL PRO']++; out.bkr_mod_pro++; }
+                if (pakaiModulPro(kap_baru)) { dt_up_ent_mig_kon['PASANG MODUL PRO']++; out.psg_mod_pro++; }
+              }
+              dt_up_ent_mig_kon['BONGKAR TERMINAL PRABAYAR ENT']++; out.bkr_pre_ent++;
+              if (isHighCapKit(kap_baru)) { dt_up_lain['PASANG GATEWAY HIGH-CAP']++; out.psg_kon_ent_hc++; }
+              else { dt_up_ent_mig_kon['PASANG GATEWAY ENTERPRISE STD']++; out.psg_kon_ent_sl++; }
+            }
+            else if (model_lama === 'KONTRAK' && model === 'PRABAYAR') {
+              if (is_kap_berubah) {
+                if (pakaiModulPro(kap_lama)) { dt_up_ent_mig_pre['BONGKAR MODUL PRO']++; out.bkr_mod_pro++; }
+                if (pakaiModulPro(kap_baru)) { dt_up_ent_mig_pre['PASANG MODUL PRO']++; out.psg_mod_pro++; }
+              }
+              if (isHighCapKit(kap_lama)) { out.bkr_kon_ent_hc++; }
+              else { dt_up_ent_mig_pre['BONGKAR GATEWAY ENTERPRISE STD']++; out.bkr_kon_ent_sl++; }
+              dt_up_ent_mig_pre['PASANG TERMINAL PRABAYAR ENT']++; out.psg_pre_ent++;
+            }
+            else if (is_kap_berubah) {
+              if (pakaiModulPro(kap_lama)) { dt_up_ent['BONGKAR MODUL PRO']++; out.bkr_mod_pro++; }
+              if (pakaiModulPro(kap_baru)) { dt_up_ent['PASANG MODUL PRO']++; out.psg_mod_pro++; }
+              if (model === 'KONTRAK' && model_lama === 'KONTRAK') {
+                if (!isHighCapKit(kap_lama) && isHighCapKit(kap_baru)) {
+                  dt_up_lain['BONGKAR GATEWAY ENTERPRISE STD']++; out.bkr_kon_ent_sl++;
+                  dt_up_lain['PASANG GATEWAY HIGH-CAP']++; out.psg_kon_ent_hc++;
+                } else if (isHighCapKit(kap_lama) && !isHighCapKit(kap_baru)) {
+                  out.bkr_kon_ent_hc++;
+                  out.psg_kon_ent_sl++;
+                }
+              }
+            }
+          }
+        }
+        else if (trx === 'MIGRASI PERANGKAT') {
+          if (tier === 'STANDARD') {
+            if (model_lama === 'KONTRAK' && model === 'PRABAYAR') { dt_mig['BONGKAR GATEWAY KONTRAK STD']++; out.bkr_kon_std++; dt_mig['PASANG TERMINAL PRABAYAR STD']++; out.psg_pre_std++; }
+            else if (model_lama === 'PRABAYAR' && model === 'KONTRAK') { dt_mig['BONGKAR TERMINAL PRABAYAR STD']++; out.bkr_pre_std++; dt_mig['PASANG GATEWAY KONTRAK STD']++; out.psg_kon_std++; }
+          } else if (tier === 'ENTERPRISE') {
+            if (model_lama === 'KONTRAK' && model === 'PRABAYAR') {
+              if (isHighCapKit(kap_lama)) { out.bkr_kon_ent_hc++; } else { dt_mig['BONGKAR GATEWAY ENTERPRISE STD']++; out.bkr_kon_ent_sl++; }
+              dt_mig['PASANG TERMINAL PRABAYAR ENT']++; out.psg_pre_ent++;
+            } else if (model_lama === 'PRABAYAR' && model === 'KONTRAK') {
+              dt_mig['BONGKAR TERMINAL PRABAYAR ENT']++; out.bkr_pre_ent++;
+              if (isHighCapKit(kap_baru)) { out.psg_kon_ent_hc++; } else { dt_mig['PASANG GATEWAY KONTRAK ENT']++; out.psg_kon_ent_sl++; }
+            }
+          }
+        }
+      });
+
+      dt_ib['KABEL INSTALASI STD (M)'] = dt_ib['PASANG MODUL KONTROL STD'] * 20;
+      dt_ib['KABEL INSTALASI ENT (M)'] = dt_ib['PASANG MODUL KONTROL PRO'] * 30;
+
+      document.getElementById('kpiTotal').innerText = data.length.toLocaleString();
+      document.getElementById('kpiModStd').innerText = dt_ib['PASANG MODUL KONTROL STD'].toLocaleString();
+      document.getElementById('kpiTermPre').innerText = dt_ib['PASANG TERMINAL PRABAYAR STD'].toLocaleString();
+      document.getElementById('kpiKabelStd').innerText = dt_ib['KABEL INSTALASI STD (M)'].toLocaleString();
+
+      buatList('list-ib', dt_ib);
+      buatList('list-up1', dt_up_std);
+      buatList('list-up1-mig-pre', dt_up_std_mig_pre);
+      buatList('list-up1-mig-kon', dt_up_std_mig_kon);
+      buatList('list-up1-to-ent', dt_up_std_to_ent);
+      buatList('list-up-ent-to-std', dt_up_ent_to_std);
+      buatList('list-up-ent', dt_up_ent);
+      buatList('list-up-ent-mig-pre', dt_up_ent_mig_pre);
+      buatList('list-up-ent-mig-kon', dt_up_ent_mig_kon);
+      buatList('list-up-lain', dt_up_lain);
+      buatList('list-mig', dt_mig);
+
+      let ctxCanvas = document.getElementById('chartMaterial').getContext('2d');
+      if (grafikChart) { grafikChart.destroy(); }
+
+      grafikChart = new Chart(ctxCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['Modul Std', 'Modul Pro', 'Terminal Prabayar', 'Gateway Kontrak'],
+          datasets: [
+            { label: 'PASANG', data: [out.psg_mod_std, out.psg_mod_pro, out.psg_pre_std, out.psg_kon_std], backgroundColor: '#4f46e5', borderRadius: 6 },
+            { label: 'BONGKAR', data: [out.bkr_mod_std, out.bkr_mod_pro, out.bkr_pre_std, out.bkr_kon_std], backgroundColor: '#f43f5e', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      let tglSekarang = new Date();
+      let teksBulanTahun = namaBulan[tglSekarang.getMonth()] + " " + tglSekarang.getFullYear();
+
+      window.dataEkspor = `REKAP FULFILLMENT ${teksBulanTahun}
+
+Gateway Kontrak (Managed Plan)
+Standard	:	Pasang	${out.psg_kon_std}	Bongkar	${out.bkr_kon_std}
+Enterprise Std	:	Pasang	${out.psg_kon_ent_sl}	Bongkar	${out.bkr_kon_ent_sl}
+High-Capacity	:	Pasang	${out.psg_kon_ent_hc}	Bongkar	${out.bkr_kon_ent_hc}
+
+Terminal Prabayar (Pre-Paid Kit)
+Standard	:	Pasang	${out.psg_pre_std}	Bongkar	${out.bkr_pre_std}
+Enterprise	:	Pasang	${out.psg_pre_ent}	Bongkar	${out.bkr_pre_ent}
+
+Modul Kontrol Standard	:	Pasang	${out.psg_mod_std}	Bongkar	${out.bkr_mod_std}
+Modul Kontrol Pro	:	Pasang	${out.psg_mod_pro}	Bongkar	${out.bkr_mod_pro}
+Enclosure Box Pro	:	Pasang	${out.psg_box}	Bongkar	${out.bkr_box}
+
+Kabel Instalasi Standard (M)	:	Pasang	${dt_ib['KABEL INSTALASI STD (M)']}	Bongkar	0
+Kabel Instalasi Enterprise (M)	:	Pasang	${dt_ib['KABEL INSTALASI ENT (M)']}	Bongkar	0`;
+
+      document.getElementById('teksLaporan').innerText = window.dataEkspor;
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('dashboardArea').classList.remove('d-none');
+    }
+
+    function salinTeksLaporan() {
+      navigator.clipboard.writeText(window.dataEkspor).then(() => {
+        let btn = document.querySelector('.btn-outline');
+        let textAsli = btn.innerText;
+        btn.innerText = "✅ Berhasil Disalin!";
+        btn.style.borderColor = "#10B981";
+        btn.style.color = "#10B981";
+        setTimeout(() => { btn.innerText = textAsli; btn.style.borderColor = ""; btn.style.color = ""; }, 2500);
+      });
+    }
+
+    function unduhTeksLaporan() {
+      let fileBlob = new Blob([window.dataEkspor], { type: "text/plain;charset=utf-8" });
+      let linkUnduh = document.createElement("a");
+      linkUnduh.href = URL.createObjectURL(fileBlob);
+      linkUnduh.download = "REKAP_FULFILLMENT_SHEETPULSE.txt";
+      linkUnduh.style.display = "none";
+      document.body.appendChild(linkUnduh);
+      linkUnduh.click();
+      document.body.removeChild(linkUnduh);
+    }
+  </script>
+</body>
+</html>
